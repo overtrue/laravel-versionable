@@ -1,0 +1,64 @@
+name: Temporary Composer lock refresh
+
+on:
+  push:
+    branches: ['maintenance/dependency-refresh-20261211']
+permissions:
+  contents: read
+
+jobs:
+  resolve:
+    if: github.repository == 'overtrue/laravel-versionable' && github.ref == 'refs/heads/maintenance/dependency-refresh-20261211'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+          coverage: none
+      - name: Resolve safe dependencies
+        run: composer update --prefer-stable --prefer-dist --no-install --no-plugins --no-scripts --no-interaction
+      - name: Validate generated lock
+        run: composer validate --no-check-publish
+      - name: Audit generated lock
+        run: composer audit --locked
+      - name: Upload generated lock
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: composer-lock
+          path: composer.lock
+          if-no-files-found: error
+          retention-days: 3
+
+  commit-lock:
+    if: github.repository == 'overtrue/laravel-versionable' && github.ref == 'refs/heads/maintenance/dependency-refresh-20261211'
+    needs: resolve
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: composer-lock
+          path: ${{ runner.temp }}/composer-refresh
+      - name: Commit only the resolved lock to the maintenance branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          lock="$RUNNER_TEMP/composer-refresh/composer.lock"
+          jq -e '(.packages | type == "array") and (."packages-dev" | type == "array") and (."content-hash" | type == "string")' "$lock" >/dev/null
+          cp "$lock" composer.lock
+          git add -- composer.lock
+          if git diff --cached --quiet; then
+            echo "Lock already current."
+            exit 0
+          fi
+          test "$(git diff --cached --name-only)" = composer.lock
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'chore(deps): refresh Composer lock'
+          git push origin HEAD:refs/heads/maintenance/dependency-refresh-20261211
