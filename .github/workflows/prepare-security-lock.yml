@@ -21,8 +21,8 @@ jobs:
           php-version: '8.3'
           tools: composer:v2
           coverage: none
-      - name: Resolve patched Guzzle
-        run: composer update guzzlehttp/guzzle --with-all-dependencies --no-install --no-interaction --prefer-dist --no-plugins --no-scripts
+      - name: Resolve patched Guzzle and affected Symfony components
+        run: composer update guzzlehttp/guzzle symfony/error-handler symfony/http-foundation symfony/http-kernel symfony/mailer symfony/mime symfony/routing --with-all-dependencies --minimal-changes --no-install --no-interaction --prefer-dist --no-plugins --no-scripts
       - name: Validate and audit lockfile
         run: |
           composer validate --strict
