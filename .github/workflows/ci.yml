@@ -20,6 +20,8 @@ jobs:
         run: composer install --no-interaction --prefer-dist
       - name: Validate Composer metadata
         run: composer validate --strict
+      - name: Audit production dependencies
+        run: composer audit --locked --no-dev
       - name: Audit dependencies
         run: composer audit --locked
       - name: Pint
@@ -31,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        php_version: ['8.3', '8.4', '8.5']
+        php_version: ['8.3', '8.4', '8.5', '8.6']
         dependencies: ['locked', 'lowest', 'latest']
     runs-on: ubuntu-latest
     steps:
@@ -50,6 +52,8 @@ jobs:
       - name: Install latest dependencies
         if: matrix.dependencies == 'latest'
         run: composer update --prefer-stable --no-interaction --prefer-dist
+      - name: Audit production dependencies
+        run: composer audit --locked --no-dev
       - name: Audit dependencies
         run: composer audit --locked
       - name: PHPUnit

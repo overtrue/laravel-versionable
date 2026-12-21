@@ -7,6 +7,9 @@
         "jfcherng/php-diff": "^6.11",
         "doctrine/dbal": "^3.8|^4.0"
     },
+    "conflict": {
+        "guzzlehttp/guzzle": ">=7.0.0 <7.19.1 || >=8.0.0 <8.8.1"
+    },
     "require-dev": {
         "phpunit/phpunit": "^12.0",
         "orchestra/testbench": "^11.0",
