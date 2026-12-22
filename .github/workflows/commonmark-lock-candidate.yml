@@ -1,0 +1,42 @@
+name: Generate CommonMark security lock candidate
+
+on:
+  push:
+    branches: [maintenance/commonmark-lock-20261223]
+    paths: ['.github/workflows/commonmark-lock-candidate.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          tools: composer:v2
+      - name: Generate targeted lock with normal security policy
+        env:
+          COMPOSER_POLICY_ABANDONED_BLOCK: '1'
+        run: |
+          composer update league/commonmark --with-dependencies --minimal-changes --no-interaction --prefer-dist
+          git diff --exit-code -- composer.json
+          composer validate --strict
+          composer check-platform-reqs --lock
+          composer audit --locked --no-dev
+          composer audit --locked
+          composer check-style
+          composer test
+          sha256sum composer.lock > composer-lock.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: commonmark-lock-candidate
+          path: |
+            composer.lock
+            composer-lock.sha256
+          if-no-files-found: error
+          retention-days: 3
