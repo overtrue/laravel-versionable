@@ -48,6 +48,9 @@ jobs:
       - name: Install dependencies
         if: matrix.dependencies == 'locked'
         run: composer install --no-interaction --prefer-dist
+      - name: Resolve dependencies for actual PHP runtime
+        if: matrix.dependencies != 'locked'
+        run: composer config --unset platform.php
       - name: Install lowest safe dependencies
         if: matrix.dependencies == 'lowest'
         run: composer update --prefer-lowest --prefer-stable --no-interaction --prefer-dist
