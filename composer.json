@@ -3,7 +3,7 @@
     "description": "Make Laravel model versionable.",
     "require": {
         "php": "^8.3",
-        "laravel/framework": "^13.0",
+        "laravel/framework": "^13.46.0",
         "jfcherng/php-diff": "^6.11",
         "doctrine/dbal": "^3.8|^4.0"
     },
