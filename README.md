@@ -11,10 +11,16 @@ version.
 
 [![Sponsor me](https://github.com/overtrue/overtrue/blob/master/sponsor-me-button-s.svg?raw=true)](https://github.com/sponsors/overtrue)
 
-## Requirement
+## Requirements
 
-1. PHP >= 8.1.0
-2. laravel/framework >= 9.0
+For the current release (v6.0.3 and later compatible 6.x releases):
+
+- PHP `^8.3`
+- Laravel `^13.46.0`
+
+For Laravel 9–12 applications, the historical 5.5.0 release declares PHP `^8.1` and Laravel `^9.0|^10.0|^11.0|^12.0`. Check your framework's PHP requirements and security support before selecting an older release.
+
+Existing 6.x installations should upgrade to at least v6.0.3 to obtain the patched Laravel dependency minimum. See the [release notes](https://github.com/overtrue/laravel-versionable/releases/tag/v6.0.3).
 
 ## Features
 
