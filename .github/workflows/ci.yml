@@ -67,16 +67,26 @@ jobs:
         run: composer test
 
   consumer-resolution:
-    name: Consumer dependency boundaries (Guzzle ${{ matrix.guzzle_safe }})
+    name: Consumer boundaries (PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}, Guzzle ${{ matrix.guzzle_safe }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         include:
           - php: '8.3'
+            laravel: '13.46.0'
+            guzzle_safe: '7.19.1'
+            guzzle_excluded: '7.19.0'
+          - php: '8.3'
+            laravel: '13.49.0'
             guzzle_safe: '7.19.1'
             guzzle_excluded: '7.19.0'
           - php: '8.6'
+            laravel: '13.46.0'
+            guzzle_safe: '8.8.1'
+            guzzle_excluded: '8.8.0'
+          - php: '8.6'
+            laravel: '13.49.0'
             guzzle_safe: '8.8.1'
             guzzle_excluded: '8.8.0'
     steps:
@@ -90,6 +100,7 @@ jobs:
       - name: Verify consumer dependency boundaries
         shell: bash
         env:
+          LARAVEL_VERSION: ${{ matrix.laravel }}
           GUZZLE_SAFE: ${{ matrix.guzzle_safe }}
           GUZZLE_EXCLUDED: ${{ matrix.guzzle_excluded }}
         run: |
@@ -98,7 +109,7 @@ jobs:
           consumer="$(mktemp -d)"
           trap 'rm -rf "$consumer"' EXIT
           cd "$consumer"
-          jq -n --arg path "$GITHUB_WORKSPACE" --arg guzzle "$GUZZLE_SAFE" '{
+          jq -n --arg path "$GITHUB_WORKSPACE" --arg guzzle "$GUZZLE_SAFE" --arg laravel "$LARAVEL_VERSION" '{
             repositories: [{
               type: "path",
               url: $path,
@@ -106,8 +117,10 @@ jobs:
             }],
             require: {
               "overtrue/laravel-versionable": "6.0.3",
-              "laravel/framework": "13.46.0",
-              "guzzlehttp/guzzle": $guzzle
+              "laravel/framework": $laravel,
+              "guzzlehttp/guzzle": $guzzle,
+              "egulias/email-validator": "4.0.7",
+              "league/commonmark": "2.12.0"
             }
           }' > composer.json
 
@@ -132,3 +145,5 @@ jobs:
 
           check_boundary laravel/framework 13.45.0 requires
           check_boundary guzzlehttp/guzzle "$GUZZLE_EXCLUDED" conflicts
+          check_boundary egulias/email-validator 4.0.5 conflicts
+          check_boundary league/commonmark 2.11.5 conflicts
